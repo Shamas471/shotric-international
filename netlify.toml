@@ -31,6 +31,16 @@
   to = "/admin.html"
   status = 200
 
+[[redirects]]
+  from = "/studio"
+  to = "/studio.html"
+  status = 200
+
+[[redirects]]
+  from = "/studio-admin"
+  to = "/studio-admin.html"
+  status = 200
+
 # Cache static assets
 [[headers]]
   for = "/*.png"
