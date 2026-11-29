@@ -60,7 +60,7 @@ export function formatDate(s) {
   try { return new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch { return s; }
 }
 
-const KEY = 'shotric-studio-v1';
+const KEY = 'shotric-studio-v3';
 export const local = {
   get(k, fb) { try { const v = JSON.parse(localStorage.getItem(KEY + ':' + k)); return v ?? fb; } catch { return fb; } },
   set(k, v) { try { localStorage.setItem(KEY + ':' + k, JSON.stringify(v)); } catch { /* storage full / private mode */ } },

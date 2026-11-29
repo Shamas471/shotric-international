@@ -180,7 +180,15 @@ function DecalMesh({ layer, targets, selected, onDown }) {
 }
 
 /* ───────────────────────── scene ───────────────────────── */
-const VIEWS = { front: [0, 0.12, -1], back: [0, 0.12, 1], left: [1, 0.12, 0], right: [-1, 0.12, 0], top: [0, 1, -0.001] };
+const VIEWS = {
+  front: [0, 0.08, -1],
+  back: [0, 0.08, 1],
+  left: [1, 0.08, 0],
+  right: [-1, 0.08, 0],
+  top: [0, 1, -0.001],
+  heroBack: [0.40, 0.14, 0.90],
+  heroFront: [-0.34, 0.14, -0.92],
+};
 
 function Scene({ product, design, highlight, autoRotate, apiRef, onStatus, onPickSection, selectedLayerId, onSelectLayer, onMoveLayer }) {
   const { gl, scene, camera, invalidate, size } = useThree();
@@ -205,7 +213,7 @@ function Scene({ product, design, highlight, autoRotate, apiRef, onStatus, onPic
   useEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
     const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env; scene.environmentIntensity = 0.85;
+    scene.environment = env; scene.environmentIntensity = 0.52;
     invalidate();
     return () => { scene.environment = null; env.dispose(); pm.dispose(); };
   }, [gl, scene, invalidate]);
@@ -237,7 +245,8 @@ function Scene({ product, design, highlight, autoRotate, apiRef, onStatus, onPic
     const halfV = (s.y / 2) * 1.18, halfH = (Math.max(s.x, s.z) / 2) * 1.18;
     const dist = Math.max(halfV / Math.tan(fov / 2), halfH / (Math.tan(fov / 2) * Math.min(aspect, 1.6)));
     homeRef.current = { dist, target: new THREE.Vector3(0, 0, 0) };
-    const d = new THREE.Vector3(...VIEWS[viewName || product.defaultView || 'front']).normalize();
+    const fallbackView = product.defaultView === 'back' ? 'heroBack' : 'heroFront';
+    const d = new THREE.Vector3(...(VIEWS[viewName] || VIEWS[fallbackView])).normalize();
     camera.position.copy(d.multiplyScalar(dist));
     controls.target.set(0, 0, 0);
     controls.minDistance = dist * 0.35; controls.maxDistance = dist * 2.2;
@@ -358,9 +367,10 @@ function Scene({ product, design, highlight, autoRotate, apiRef, onStatus, onPic
   if (!model) return null;
   return (
     <>
-      <directionalLight position={[3, 5, -4]} intensity={1.1} />
-      <directionalLight position={[-4, 2, 4]} intensity={0.55} />
-      <hemisphereLight args={['#ffffff', '#444444', 0.35]} />
+      <directionalLight position={[3.2, 4.8, -4.2]} intensity={1.65} />
+      <directionalLight position={[-3.5, 3.2, 4.5]} intensity={1.35} />
+      <directionalLight position={[0, -2.5, 2]} intensity={0.35} />
+      <hemisphereLight args={['#ffffff', '#222228', 0.35]} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, minY - 0.02, 0]} renderOrder={-1}>
         <planeGeometry args={[3.6, 3.6]} />
         <meshBasicMaterial map={shadowTex} transparent depthWrite={false} />
@@ -380,10 +390,9 @@ export default function Viewer(props) {
   return (
     <Canvas
       frameloop="demand"
-      flat
       dpr={[1, 2]}
-      camera={{ fov: 35, position: [0, 0.3, 6], near: 0.05, far: 60 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      camera={{ fov: 34, position: [0, 0.3, 6], near: 0.05, far: 60 }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       onPointerMissed={() => onSelectLayer(null)}
       style={{ touchAction: 'none' }}
